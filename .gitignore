@@ -1,0 +1,48 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+db.sqlite3
+media/
+staticfiles/
+.env
+
+# Virtual environments
+venv/
+.env/
+.venv/
+ENV/
+env.bak/
+env/venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+*.coveragerc
+coverage/
+.tox/
+.eggs/
+*.egg-info/
+.pytest_cache/
+
+# Production
+/static/
+/media/
+
+# Misc
+.cache/
+.temp/
+*.zip
+*.tar.gz

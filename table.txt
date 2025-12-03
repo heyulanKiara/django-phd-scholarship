@@ -1,0 +1,112 @@
+1.系统管理员
+字段名	类型	约束	说明
+admin_id	INT	PK	管理员唯一标识
+username	VARCHAR(64)	UNIQUE, NOT NULL	登录账号
+Password	VARCHAR(255)	NOT NULL	密码哈希值
+role	ENUM('super','dept_admin')	默认 dept_admin	权限角色
+2.teachers（教师/岗位负责人）
+字段名	类型	约束	说明
+teacher_id	INT	PK	教师 ID
+teacher_no	VARCHAR(32)	UNIQUE, NOT NULL	教师工号
+name	VARCHAR(80)	NOT NULL	姓名
+dept_id	INT	FK → departments.dept_id	所属部门
+phone	VARCHAR(30)		联系电话
+email	VARCHAR(120)		邮箱
+is_active	TINYINT(1)	默认 1	是否在职
+3.students（博士生）
+字段名	类型	约束	说明
+student_id	INT	PK	主键
+student_no	VARCHAR(32)	UNIQUE, NOT NULL	学号
+name	VARCHAR(80)	NOT NULL	姓名
+gender	ENUM('M','F','O')	默认 O	性别
+enrollment_year	YEAR		入学年份
+program	VARCHAR(120)		培养专业
+Wage	ENUM（Y/N）  		是否有工资
+phone	VARCHAR(30)		联系方式
+email	VARCHAR(120)		邮箱
+bank_account	VARCHAR(64)		银行卡号（奖学金发放）
+is_fulltime	TINYINT(1)	默认 1	是否全日制
+status	ENUM('enrolled','suspended','graduated','left')	默认 enrolled	学籍状态
+
+ 4. positions（岗位）
+字段名	类型	约束	说明
+position_id	INT	PK	岗位 ID
+title	VARCHAR(120)	NOT NULL	岗位名称
+type	ENUM('TA','RA','OTHER')	NOT NULL	岗位类型
+dept_id	INT	FK → departments.dept_id	所属部门
+supervisor_id	INT	FK → teachers.teacher_id	负责教师
+year	YEAR	NOT NULL	岗位所属学年
+total_slots	INT	NOT NULL	岗位名额
+salary_month	DECIMAL(10,2)	默认 0	月薪/奖学金基准
+start_date	DATE		开始日期
+end_date	DATE		结束日期
+description	TEXT		岗位描述
+status	ENUM('open','closed','completed')	默认 open	岗位状态
+
+ 5. applications（岗位申请）
+字段名	类型	约束	说明
+application_id	INT	PK	申请记录 ID
+student_id	INT	FK → students.student_id	申请学生
+position_id	INT	FK → positions.position_id	申请岗位
+apply_time	DATETIME	默认当前时间	申请时间
+apply_type	ENUM('apply','quit')	默认 apply	类型：申请 or 辞退
+apply_reason	TEXT		申请理由
+status	ENUM('pending','approved','rejected','withdrawn')	默认 pending	审核状态
+supervisor_preference	INT	默认 0	负责人意愿分（0-100）
+final_score	DECIMAL(6,3)		综合评分（择优录取用）
+note	TEXT		备注
+6.日常工作记录表worklog
+字段名	类型	约束	说明
+work_id	INT	PK	主键
+assignment_id	INT	FK → assignments.assignment_id	所属录取记录
+work_date	DATE	NOT NULL	工作日期
+actual_hours	DECIMAL(5,2)	NOT NULL	实际工作时长（小时）
+work_content	TEXT	NOT NULL	工作内容描述
+supervisor_check	TINYINT(1)	默认 0	负责教师确认状态, 0 = 未确认，1 = 已确认（避免学生虚报工时，需教师审核）
+remark	TEXT		备注，特殊情况说明
+
+
+7. workloads（年度工作量记录）
+字段名	类型	约束	说明
+workload_id	INT	PK	主键
+assignment_id	INT	FK → assignments.assignment_id	所属录取记录
+year_start	DATE	NOT NULL	统计开始日期（7/1）
+year_end	DATE	NOT NULL	统计结束日期（次年 6/30）
+hours	INT	默认 0	实际工作小时
+adjusted_hours	DECIMAL(7,2)	默认 0	加权工时
+evaluation_score	DECIMAL(5,2)		教师评分
+recorded_by	INT	FK → teachers.teacher_id	记录教师
+recorded_at	TIMESTAMP	默认当前时间	记录时间
+remark	TEXT		备注
+
+8. scholarships（奖学金发放）
+字段名	类型	约束	说明
+scholarship_id	INT	PK	主键
+student_id	INT	FK → students.student_id	学生 ID
+year	YEAR	UNIQUE(student_id, year)	学年
+amount	DECIMAL(12,2)	NOT NULL	发放金额
+base_workload_id	INT	FK → workloads.workload_id	所依据的工作量记录
+issue_date	DATE	默认当前日期	发放日期
+reason	TEXT		发放原因
+
+9. scores（学生年度考评）
+字段名	类型	约束	说明
+score_id	INT	PK	主键
+student_id	INT	FK → students.student_id	学生 ID
+year	YEAR		学年
+coursework_score	DECIMAL(5,2)		课程成绩
+research_score	DECIMAL(5,2)		科研表现+
+attitude_score	DECIMAL(5,2)		工作态度
+extra_info	JSON		附加信息
+
+表间关联关系（关系矩阵 + 说明）
+主表（Parent）	子表（Child）	关系类型	关联字段	说明
+teachers	positions	1 → N	supervisor_id	每个教师可负责多个岗位
+students	applications	1 → N	student_id	学生可提交多个申请
+positions	applications	1 → N	position_id	岗位可收到多份申请
+applications	assignments	1 → 1（0/1）	application_id	一份申请最多对应一个录取
+assignments	workloads	1 → N	assignment_id	每个录取有多个年度工作量
+students	scholarships	1 → N	student_id	学生每年一笔奖学金记录
+workloads	scholarships	1 → 0/1	workload_id	奖学金可基于某条工作量记录
+students	scores	1 → N	student_id	每年有一个评分记录
+teachers	workloads	1 → N	recorded_by	记录教师

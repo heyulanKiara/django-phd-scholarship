@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录</title>
+</head>
+<body>
+    <h1>学生登录</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <table>
+            {{ form.as_table }}
+        </table>
+        <button type="submit">登录</button>
+    </form>
+
+    <p>没有账号？<a href="{% url 'core:student_register' %}">去注册</a></p>
+</body>
+</html>
+
+
+
+

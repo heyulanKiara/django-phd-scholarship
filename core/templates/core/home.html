@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>博士生岗位奖学金系统</title>
+</head>
+<body>
+    <h1>博士生岗位奖学金管理系统</h1>
+
+    {% if user.is_authenticated %}
+        <p>当前用户：{{ user.username }} |
+            <a href="{% url 'core:student_profile' %}">我的信息</a> |
+            <a href="{% url 'core:my_applications' %}">我的申请</a> |
+            <a href="{% url 'core:logout' %}">退出登录</a>
+        </p>
+    {% else %}
+        <p>
+            <a href="{% url 'core:login' %}">登录</a> |
+            <a href="{% url 'core:student_register' %}">注册</a>
+        </p>
+    {% endif %}
+
+    <p><a href="{% url 'core:position_list' %}">查看岗位列表</a></p>
+</body>
+</html>
+
+
+
+
